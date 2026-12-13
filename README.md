@@ -1,141 +1,387 @@
-# Gauss-Seidel Kitchen — *Let It Simmer*
+# Gauss-Seidel Kitchen — Let It Simmer
 
 > *"Adjusting one ingredient at a time until the math is fully baked."*
 
-A complete **Flutter Web** application written in **Dart** that solves $n \times n$ systems of linear equations ($Ax = b$) from scratch using the **Gauss-Seidel Iterative Method**, wrapped in a cozy artisan bakery interface.
+Gauss-Seidel Kitchen is an interactive **Flutter Web application** that solves systems of linear equations using the **Gauss-Seidel Iterative Method**.
+
+Built with Dart, the application implements its own numerical computation engine and provides step-by-step iteration tracking, convergence visualization, matrix diagnostics, and an interactive bakery-inspired interface.
 
 ---
 
 ## 1. Project Overview
 
-### Mathematical Method & Stopping Rule
-The **Gauss-Seidel Method** is an iterative technique for solving a square system of $n$ linear equations $Ax = b$. Starting from an initial guess $x^{(0)}$, each unknown $x_i$ is updated sequentially using the **most recently computed values** within the same iteration round $k$:
+The Gauss-Seidel method is an iterative numerical technique for finding approximate solutions to systems of linear equations.
 
-$$x_i^{(k)} = \frac{1}{a_{ii}} \left( b_i - \sum_{j=1}^{i-1} a_{ij} x_j^{(k)} - \sum_{j=i+1}^{n} a_{ij} x_j^{(k-1)} \right)$$
+Gauss-Seidel Kitchen allows users to configure a system of equations, execute the numerical method, monitor the convergence process, and examine the resulting approximations.
 
-After all $n$ variables are updated in round $k$, the solver computes the **pure decimal absolute change** $E_{a,i}$ for each individual variable:
+### Key Features
 
-$$E_{a, i} = \left| x_i^{(k)} - x_i^{(k-1)} \right|$$
+- **Numerical Solver:** Implements the Gauss-Seidel algorithm directly in Dart without external linear algebra libraries.
+- **Dynamic Matrix Input:** Supports systems ranging from 2 × 2 to 5 × 5.
+- **Random Matrix Generator:** Automatically generates strictly diagonally dominant matrices through the "Whip Up Random Recipe" feature.
+- **Configurable Initial Values:** Allows users to specify initial approximations for every unknown variable.
+- **Adjustable Tolerance:** Supports a configurable stopping tolerance, with a default value of 0.0001.
+- **Iteration Tracking:** Displays the updated values and individual approximate errors after every iteration.
+- **Convergence Visualization:** Graphically displays error reduction throughout the computation.
+- **Matrix Diagnostics:** Detects zero diagonal coefficients and evaluates strict diagonal dominance.
+- **Responsive Interface:** Features a custom bakery-inspired design built with Flutter Material 3.
 
-**All-Variables Stopping Rule:** Iteration stops **only when every variable $i = 1 \dots n$ simultaneously satisfies**:
+---
 
-$$E_{a, i} \le \text{tolerance} \quad (\text{default } 0.0001)$$
+## 2. Application Screenshots
 
-on the same iteration round, or when `maxIterations` is reached.
+### Main Application Interface
 
-### Clean Architecture
-Mathematical logic is strictly decoupled from Flutter UI widgets:
+![Gauss-Seidel Kitchen Main Interface](screenshots/main-interface.png)
+
+### Computation Results and Iteration History
+
+![Gauss-Seidel Kitchen Computation Results](screenshots/computation-results.png)
+
+### Convergence Visualization
+
+![Gauss-Seidel Kitchen Convergence Graph](screenshots/convergence-graph.png)
+
+---
+
+## 3. Mathematical Formulation
+
+### 3.1 Problem Definition
+
+The application solves systems of linear equations represented in matrix form:
+
+$$Ax=b$$
+
+Where:
+
+- A represents the coefficient matrix.
+- x represents the vector of unknown variables.
+- b represents the constant vector.
+- n represents the number of equations and unknown variables.
+
+### 3.2 Gauss-Seidel Iterative Method
+
+The Gauss-Seidel method calculates unknown variables sequentially, using the most recently updated values within the current iteration.
+
+The general iteration formula is:
+
+$$
+x_i^{(k)} =
+\frac{1}{a_{ii}}
+\left[
+b_i
+-
+\sum_{j=1}^{i-1}a_{ij}x_j^{(k)}
+-
+\sum_{j=i+1}^{n}a_{ij}x_j^{(k-1)}
+\right]
+$$
+
+Where:
+
+- \(x_i^{(k)}\) represents the updated value of variable i during iteration k.
+- \(x_j^{(k)}\) represents values already updated during the current iteration.
+- \(x_j^{(k-1)}\) represents values from the previous iteration that have not yet been updated.
+- \(a_{ii}\) represents the diagonal coefficient.
+- \(b_i\) represents the corresponding constant value.
+
+### 3.3 Approximate Error Calculation
+
+After completing each iteration, the application calculates the absolute approximate error of every variable.
+
+$$
+E_{a,i} =
+\left|x_i^{(k)}-x_i^{(k-1)}\right|
+$$
+
+This measures the difference between the current and previous approximations of each variable.
+
+### 3.4 Convergence Criterion
+
+The solver evaluates the approximate error of every variable against the specified tolerance.
+
+The convergence condition is:
+
+$$E_{a,i}\leq\varepsilon$$
+
+This condition must be satisfied by every variable simultaneously.
+
+For a system containing n unknown variables:
+
+$$
+E_{a,1}\leq\varepsilon,\quad
+E_{a,2}\leq\varepsilon,\quad
+\ldots,\quad
+E_{a,n}\leq\varepsilon
+$$
+
+The default tolerance is:
+
+$$\varepsilon=0.0001$$
+
+The computation terminates when all variables satisfy the convergence condition or when the maximum iteration limit is reached.
+
+### 3.5 Strict Diagonal Dominance
+
+The application evaluates whether the coefficient matrix satisfies strict diagonal dominance.
+
+A matrix is strictly diagonally dominant by rows when the absolute value of each diagonal coefficient is greater than the sum of the absolute values of the remaining coefficients in the same row.
+
+Mathematically:
+
+$$
+|a_{ii}|>
+\sum_{\substack{j=1\\j\neq i}}^{n}|a_{ij}|
+$$
+
+This condition must hold for every row.
+
+Strict diagonal dominance is a sufficient condition for convergence of the Gauss-Seidel method. However, a matrix that does not satisfy this condition may still converge.
+
+For this reason, the application displays a stability warning without automatically preventing computation.
+
+---
+
+## 4. Application User Guide
+
+### 4.1 Matrix Configuration
+
+Users can select the desired matrix size:
+
+- 2 × 2
+- 3 × 3
+- 4 × 4
+- 5 × 5
+
+The application dynamically adjusts the coefficient matrix and corresponding constant vector while preserving existing entries when resizing.
+
+### 4.2 Random Matrix Generation
+
+The **Whip Up Random Recipe** feature generates a random, strictly diagonally dominant system.
+
+The generation process follows these rules:
+
+- Off-diagonal coefficients are non-zero random integers between −9 and 9.
+- Each diagonal coefficient has an absolute value greater than the sum of the absolute values of the other coefficients in its row.
+- The diagonal dominance margin is a random integer between 2 and 6.
+- Diagonal coefficients may be positive or negative.
+- Constant vector values are random integers between −25 and 25.
+- Initial approximations are initialized to zero.
+
+### 4.3 Manual Input and Solver Configuration
+
+Users can manually configure:
+
+- Coefficient matrix A.
+- Constant vector b.
+- Initial approximation vector x⁽⁰⁾.
+- Stopping tolerance, with a default of 0.0001.
+- Maximum iteration limit, with a default of 25.
+
+The application provides two primary computation controls:
+
+- **Start Simmering:** Executes the Gauss-Seidel numerical solver.
+- **Clear Counter:** Resets the input fields.
+
+### 4.4 Application Status and Diagnostics
+
+The bakery-inspired interface communicates the application's current computation state through its Kitchen Status indicator.
+
+Available statuses include:
+
+| Status | Description |
+|---|---|
+| Preheating | Application is ready for computation. |
+| Simmering... | Numerical computation is in progress. |
+| Fresh Out of the Oven! | The convergence criterion has been satisfied. |
+| Overcooked! | The solver reaches its maximum iteration limit without satisfying the convergence criterion. |
+| Kitchen Fire! | An invalid zero diagonal coefficient prevents computation. |
+
+The application also provides a non-blocking **Under-Proofed Dough** warning when strict diagonal dominance is not satisfied.
+
+### 4.5 Results and Convergence Visualization
+
+After computation, the application presents the results through three main components.
+
+**Plated & Ready!**
+
+Displays the final computed solution vector and the number of completed iterations.
+
+**The Simmer Curve**
+
+An interactive convergence graph displaying the maximum absolute approximate error across successive iterations.
+
+The graph includes:
+
+- Approximate error values for each iteration.
+- A target tolerance reference line.
+- Interactive hover tooltips containing individual variable errors.
+
+**Tasting Notes**
+
+A scrollable iteration table displaying:
+
+- Iteration number.
+- Updated approximation of each variable.
+- Individual approximate error for every variable.
+- Maximum approximate error for each iteration.
+- Visual indicators showing when individual variables satisfy the tolerance.
+
+---
+
+## 5. Project Architecture
+
+The project follows a modular architecture that separates numerical computation, data models, application configuration, and user interface components.
+
+### 5.1 Directory Structure
 
 ```text
 lib/
-├── main.dart                          # Material 3 theme & responsive bakery layout shell
-├── models/
-│   └── gauss_seidel_models.dart       # Data classes: inputs, records, status, generator
-├── logic/
-│   └── gauss_seidel_solver.dart       # Pure Dart math engine & random generator (zero UI imports)
+├── main.dart
+│
 ├── data/
-│   └── sample_recipes.dart            # Reference benchmark data used by unit tests
+│   └── sample_recipes.dart
+│
+├── logic/
+│   └── gauss_seidel_solver.dart
+│
+├── models/
+│   └── gauss_seidel_models.dart
+│
 └── ui/
     ├── theme/
-    │   └── kitchen_theme.dart         # Warm Cream / Terracotta / Sage theme & formatters
+    │   └── kitchen_theme.dart
+    │
     └── widgets/
-        ├── bakery_decorations.dart    # Scalloped awning header, status pill, recipe-card frames
-        ├── kitchen_alerts.dart        # Error & diagonal dominance warning banners
-        ├── matrix_input_grid.dart     # Dynamic 2x2..5x5 grid, Oven Settings, Whip Up Random Recipe
-        ├── plated_result_card.dart    # "Plated & Ready!" solution card + Oven Timer seal
-        ├── simmer_curve_chart.dart    # fl_chart decimal E_a convergence curve
-        └── tasting_notes_table.dart   # Scrollable DataTable showing x_i and individual E_{a,i}
+        ├── bakery_decorations.dart
+        ├── kitchen_alerts.dart
+        ├── matrix_input_grid.dart
+        ├── plated_result_card.dart
+        ├── simmer_curve_chart.dart
+        ├── simmering_loader.dart
+        └── tasting_notes_table.dart
 ```
+
+### 5.2 Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| main.dart | Application entry point and responsive layout shell. |
+| sample_recipes.dart | Stores sample numerical data. |
+| gauss_seidel_solver.dart | Implements the Gauss-Seidel algorithm and random matrix generation. |
+| gauss_seidel_models.dart | Defines solver inputs, iteration records, and computation results. |
+| kitchen_theme.dart | Configures the Material 3 theme, color palette, and typography. |
+| bakery_decorations.dart | Provides custom bakery-inspired graphics and decorative interface elements. |
+| kitchen_alerts.dart | Displays validation messages and matrix diagnostic warnings. |
+| matrix_input_grid.dart | Provides dynamic matrix, vector, and solver configuration inputs. |
+| plated_result_card.dart | Displays the final computed solution. |
+| simmer_curve_chart.dart | Visualizes error convergence across iterations. |
+| simmering_loader.dart | Implements the animated computation loading indicator. |
+| tasting_notes_table.dart | Displays the detailed iteration history. |
 
 ---
 
-## 2. Installation & Setup Guide (VS Code + Flutter Web)
+## 6. Technologies and Dependencies
 
-### Prerequisites
-- **Flutter SDK** (`>= 3.27.0`, Dart `>= 3.6.0`) with web support enabled.
-- **Google Chrome** or **Microsoft Edge**.
-- **VS Code** with the official **Flutter** and **Dart** extensions installed.
+The application uses the following technologies and packages:
 
-### Setup & Run Commands
-Open the project folder in VS Code, open an integrated terminal, and run:
+| Technology | Purpose |
+|---|---|
+| Flutter | Web application framework and user interface development. |
+| Dart | Numerical computation and application logic. |
+| Material 3 | User interface components and design system. |
+| fl_chart | Interactive convergence graphs. |
+| google_fonts | Custom typography. |
+| CustomPainter | Custom graphics and animations. |
+
+---
+
+## 7. Installation and Setup
+
+### 7.1 Prerequisites
+
+Before running the application locally, ensure that the following software is installed:
+
+- Flutter SDK version 3.27.0 or higher.
+- Dart SDK version 3.6.0 or higher.
+- Google Chrome or Microsoft Edge.
+- Visual Studio Code (optional).
+- Flutter and Dart extensions for Visual Studio Code (optional).
+
+### 7.2 Clone the Repository
+
+Clone the project from GitHub:
+
+```bash
+git clone https://github.com/jefflapaz/gauss-seidel-kitchen.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd gauss-seidel-kitchen
+```
+
+### 7.3 Install Dependencies
+
+Install the required Flutter packages:
 
 ```bash
 flutter pub get
+```
+
+### 7.4 Analyze the Project
+
+Run Flutter's static analyzer:
+
+```bash
 flutter analyze
+```
+
+### 7.5 Run the Application
+
+Launch the application in Google Chrome:
+
+```bash
 flutter run -d chrome
 ```
 
-To run the pure-Dart solver unit tests:
-
-```bash
-flutter test
-```
+Flutter will compile and launch the application in the selected browser.
 
 ---
 
-## 3. User Guide
+## 8. Development Principles
 
-1. **Choose Batch Size ($n \times n$):** Select `2×2`, `3×3`, `4×4`, or `5×5` under **Dry & Wet Ingredients ($A$ & $b$)**. Existing entries are preserved when resizing.
-2. **Whip Up Random Recipe:** Click **Whip Up Random Recipe** next to **Start Simmering** and **Clear Counter** to generate a random, strictly diagonally dominant $n \times n$ system guaranteed to converge:
-   - Off-diagonal entries $a_{ij}$ ($i \neq j$) are non-zero random integers in `[-9, 9] \ {0}`.
-   - Diagonal entries satisfy $|a_{ii}| = \sum_{j \neq i} |a_{ij}| + \text{randomInt}(2, 6)$ (randomly positive or negative).
-   - Constant vector $b$ is filled with random integers in `[-25, 25]`, and initial guesses $x^{(0)}$ are set to `0`.
-3. **Oven Settings & Manual Input:**
-   - Enter custom coefficients $A$, constants $b$, initial guesses $x^{(0)}$, **Stopping Tolerance ($E_a \le$)** (default `0.0001`), and **Max Iterations** (default `25`).
-   - Click **Start Simmering** to bake the solution, or **Clear Counter** to reset all fields.
-4. **Bakery Status, Alerts & Visuals:**
-   - **Bakery Awning Header:** Displays the live **Kitchen Status** (*Preheating*, *Simmering...*, *Fresh Out of the Oven!*, *Overcooked!*, or *Kitchen Fire!*).
-   - **Kitchen Fire! (Error):** Halts immediately if any $a_{ii} = 0$.
-   - **Under-Proofed Dough (Warning):** Non-blocking amber alert when strict diagonal dominance fails.
-   - **Plated & Ready! & Oven Timer:** Shows the decorative Simmer Rounds dial alongside the final solution vector $x$.
-   - **The Simmer Curve:** Plots decimal $\max(E_{a,i})$ vs. iteration round $k$ with a dashed target line at `tolerance` (`0.0001`), plus hover tooltips detailing every $E_{a,i}$.
-   - **Tasting Notes:** Scrollable table showing each $x_i$, each individual $E_{a,i}$ (with green checks as soon as $E_{a,i} \le \text{tolerance}$), and $\max(E_a)$.
+The project follows several development principles to maintain code quality and application usability.
+
+- **Separation of Concerns:** Numerical computation is separated from presentation components.
+- **Dependency Minimization:** The numerical solver uses native Dart functionality without external linear algebra dependencies.
+- **Numerical Transparency:** Iteration values and approximate errors are displayed to help users understand the computation process.
+- **Input Validation:** Invalid configurations are identified before numerical execution.
+- **Responsive Design:** The interface accommodates different screen sizes.
+- **Maintainability:** Models, computation logic, themes, and reusable widgets are organized into separate modules.
 
 ---
 
-## 4. Pre-Defense Test Case Sheet (All-Variables $E_{a,i} \le 0.0001$ Reference)
+## 9. Project Scope
 
-### Test Case 1: Classic Sourdough ($3 \times 3$ Textbook Standard)
-* **System:**
-  $$\begin{bmatrix} 3 & -0.1 & -0.2 \\ 0.1 & 7 & -0.3 \\ 0.3 & -0.2 & 10 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 7.85 \\ -19.3 \\ 71.4 \end{bmatrix}$$
-* **Initial Guess:** $x^{(0)} = [0, 0, 0]^T$ | **Tolerance:** `0.0001` | **Max Iter:** `25`
-* **Diagonal Dominance:** Strictly diagonally dominant ($3 > 0.3$, $7 > 0.4$, $10 > 0.5$).
-* **Exact Analytical Solution:** $x_1 = 3.0,\; x_2 = -2.5,\; x_3 = 7.0$
-* **Step-by-Step Expected Iterations:**
+Gauss-Seidel Kitchen focuses on the numerical solution of systems of linear equations using the Gauss-Seidel Iterative Method.
 
-| Round ($k$) | $x_1$ | $E_{a,1}$ | $x_2$ | $E_{a,2}$ | $x_3$ | $E_{a,3}$ | Max $E_a$ |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | `2.616667` | `2.616667` | `-2.794524` | `2.794524` | `7.005610` | `7.005610` | `7.005610` |
-| **2** | `2.990557` | `0.373890` | `-2.499625` | `0.294899` | `7.000291` | `0.005319` | `0.373890` |
-| **3** | `3.000032` | `0.009475` | `-2.499988` | `0.000363` | `6.999999` | `0.000292` | `0.009475` |
-| **4 (Converged)** | **`3.000000`** | **`0.000032 ✓`** | **`-2.500000`** | **`0.000012 ✓`** | **`7.000000`** | **`0.000001 ✓`** | **`0.000032`** |
+The project aims to provide an interactive environment for:
+
+- Solving systems of linear equations.
+- Understanding sequential iterative computation.
+- Monitoring approximate errors and convergence.
+- Exploring matrix properties through diagnostic checks.
+- Visualizing numerical results through tables and graphs.
+
+By combining numerical methods with interactive web development, Gauss-Seidel Kitchen makes the Gauss-Seidel algorithm more accessible and easier to explore.
 
 ---
 
-### Test Case 2: Cinnamon Brioche ($3 \times 3$ All-Variables Stopping Proof)
-* **System:**
-  $$\begin{bmatrix} 10 & 2 & -1 \\ -3 & -6 & 2 \\ 1 & 1 & 5 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 27 \\ -61.5 \\ -21.5 \end{bmatrix}$$
-* **Initial Guess:** $x^{(0)} = [0, 0, 0]^T$ | **Tolerance:** `0.0001` | **Max Iter:** `25`
-* **Diagonal Dominance:** Strictly diagonally dominant ($10 > 3$, $|-6| > 5$, $5 > 2$).
-* **Exact Analytical Solution:** $x_1 = 0.5,\; x_2 = 8.0,\; x_3 = -6.0$
-* **Step-by-Step Expected Iterations:** *(Note how at round 6, $E_{a,3} = 0.000081 \le 0.0001$ passes, yet iteration continues to round 7 until all three pass simultaneously.)*
+## 10. Repository
 
-| Round ($k$) | $x_1$ | $E_{a,1}$ | $x_2$ | $E_{a,2}$ | $x_3$ | $E_{a,3}$ | Max $E_a$ |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | `2.700000` | `2.700000` | `8.900000` | `8.900000` | `-6.620000` | `6.620000` | `8.900000` |
-| **2** | `0.258000` | `2.442000` | `7.914333` | `0.985667` | `-5.934467` | `0.685533` | `2.442000` |
-| **3** | `0.523687` | `0.265687` | `8.010001` | `0.095668` | `-6.006738` | `0.072271` | `0.265687` |
-| **4** | `0.497326` | `0.026361` | `7.999091` | `0.010910` | `-5.999283` | `0.007454` | `0.026361` |
-| **5** | `0.500253` | `0.002927` | `8.000112` | `0.001021` | `-6.000073` | `0.000790` | `0.002927` |
-| **6** | `0.499970` | `0.000283` | `7.999990` | `0.000122` | `-5.999992` | `0.000081 ✓` | `0.000283` |
-| **7 (Converged)** | **`0.500003`** | **`0.000032 ✓`** | **`8.000001`** | **`0.000011 ✓`** | **`-6.000001`** | **`0.000009 ✓`** | **`0.000032`** |
+**GitHub Repository:**
 
----
+https://github.com/jefflapaz/gauss-seidel-kitchen
 
-### Test Case 3: Soufflé Risk (Non-Diagonally Dominant Divergence Test)
-* **System:**
-  $$\begin{bmatrix} 1 & 5 & 2 \\ 4 & 1 & 3 \\ 2 & 3 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 12 \\ 11 \\ 10 \end{bmatrix}$$
-* **Initial Guess:** $x^{(0)} = [0, 0, 0]^T$ | **Tolerance:** `0.0001` | **Max Iter:** `25`
-* **Diagonal Dominance:** **Fails** ($1 < 7$, $1 < 7$, $1 < 5$) — triggers the **Under-Proofed Dough** warning.
-* **Exact Analytical Solution:** $x_1 = \frac{45}{22} \approx 2.045455,\; x_2 = \frac{41}{22} \approx 1.863636,\; x_3 = \frac{7}{22} \approx 0.318182$
-* **Outcome:** Diverges across 25 rounds (values grow to $\sim 10^{19}$) and halts with **Overcooked!**.
