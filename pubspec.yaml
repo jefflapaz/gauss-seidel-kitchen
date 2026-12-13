@@ -1,0 +1,22 @@
+name: gauss_seidel_kitchen
+description: "Gauss-Seidel Kitchen: A warm, culinary-themed Flutter Web app solving linear systems from scratch using the Gauss-Seidel Iterative Method."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ">=6.2.1 <10.0.0"
+  fl_chart: ^1.0.0
+
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
