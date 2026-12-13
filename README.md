@@ -6,6 +6,11 @@ Gauss-Seidel Kitchen is an interactive **Flutter Web application** that solves s
 
 Built with Dart, the application implements its own numerical computation engine and provides step-by-step iteration tracking, convergence visualization, matrix diagnostics, and an interactive bakery-inspired interface.
 
+Try Gauss-Seidel Kitchen online:
+
+https://gauss-seidel-kitchen-c2b7a.web.app
+
+The application is deployed using Firebase Hosting and is accessible through a web browser without requiring local installation.
 ---
 
 ## 1. Project Overview
@@ -293,7 +298,7 @@ The application uses the following technologies and packages:
 | fl_chart | Interactive convergence graphs. |
 | google_fonts | Custom typography. |
 | CustomPainter | Custom graphics and animations. |
-
+| Firebase Hosting | Web application deployment and hosting. |
 ---
 
 ## 7. Installation and Setup
@@ -378,8 +383,25 @@ The project aims to provide an interactive environment for:
 By combining numerical methods with interactive web development, Gauss-Seidel Kitchen makes the Gauss-Seidel algorithm more accessible and easier to explore.
 
 ---
+10. Deployment
 
-## 10. Repository
+Gauss-Seidel Kitchen is deployed as a Flutter Web application using Firebase Hosting.
+
+Hosting Platform: Firebase Hosting
+
+Live URL: https://gauss-seidel-kitchen-c2b7a.web.app
+
+To generate a production build:
+
+flutter build web --release
+
+To deploy the production build to Firebase Hosting:
+
+firebase deploy --only hosting
+
+The Firebase Hosting configuration uses build/web as the public directory and enables single-page application routing.
+
+## 11. Repository
 
 **GitHub Repository:**
 
